@@ -170,3 +170,5 @@ Replace only the placeholders you need and remove or comment out the rest. To us
 ## Licensing
 
 bolt.diy is open-source under the MIT License. It utilizes the [WebContainers API](https://webcontainers.io/enterprise), which has specific commercial licensing terms for enterprise deployment.
+
+<!-- deploy check: auto-deploy test -->
