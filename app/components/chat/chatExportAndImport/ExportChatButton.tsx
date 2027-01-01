@@ -1,8 +1,42 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { useState } from 'react';
+import { LicenseModal, fetchLicenseInfo, getStoredLicenseKey, validateLicense, type LicenseInfo } from './LicenseModal';
 import { workbenchStore } from '~/lib/stores/workbench';
 import { classNames } from '~/utils/classNames';
 
 export const ExportChatButton = ({ exportChat }: { exportChat?: () => void }) => {
+  const [licenseInfo, setLicenseInfo] = useState<LicenseInfo | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const downloadCode = async () => {
+    let info = licenseInfo;
+
+    if (!info) {
+      info = await fetchLicenseInfo();
+      setLicenseInfo(info);
+    }
+
+    if (!info.enabled) {
+      workbenchStore.downloadZip();
+
+      return;
+    }
+
+    const storedKey = getStoredLicenseKey();
+
+    if (storedKey) {
+      const result = await validateLicense(storedKey);
+
+      if (result.active) {
+        workbenchStore.downloadZip();
+
+        return;
+      }
+    }
+
+    setModalOpen(true);
+  };
+
   return (
     <div className="flex border border-bolt-elements-borderColor rounded-md overflow-hidden">
       <DropdownMenu.Root>
@@ -26,8 +60,10 @@ export const ExportChatButton = ({ exportChat }: { exportChat?: () => void }) =>
             className={classNames(
               'cursor-pointer flex items-center w-auto px-4 py-2 text-sm text-bolt-elements-textPrimary hover:bg-bolt-elements-item-backgroundActive gap-2 rounded-md group relative',
             )}
-            onClick={() => {
-              workbenchStore.downloadZip();
+            onSelect={(event) => {
+              // keep the dropdown's default close behavior, then start the gated download
+              event.preventDefault();
+              downloadCode();
             }}
           >
             <div className="i-ph:code size-4.5"></div>
@@ -44,6 +80,18 @@ export const ExportChatButton = ({ exportChat }: { exportChat?: () => void }) =>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Root>
+
+      {licenseInfo && (
+        <LicenseModal
+          info={licenseInfo}
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onUnlocked={() => {
+            setModalOpen(false);
+            workbenchStore.downloadZip();
+          }}
+        />
+      )}
     </div>
   );
 };
