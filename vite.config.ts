@@ -44,6 +44,10 @@ export default defineConfig((config) => {
         overlay: true,
       },
     },
+    preview: {
+      // Render's free onrender.com host must be allowed through Vite's preview host check.
+      allowedHosts: true,
+    },
     resolve: {
       tsconfigPaths: true,
     },
